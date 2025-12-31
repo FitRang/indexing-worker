@@ -26,10 +26,8 @@ func (e *EventBus) NewConsumer(
 	cfg := &kafka.ConfigMap{
 		"bootstrap.servers": e.cfg.Brokers,
 
-		"security.protocol": "SASL_PLAINTEXT",
+		"security.protocol": "PLAINTEXT",
 		"sasl.mechanisms":   "PLAIN",
-		"sasl.username":     e.cfg.Username,
-		"sasl.password":     e.cfg.Password,
 
 		"group.id":          groupID,
 		"auto.offset.reset": "earliest",

@@ -19,8 +19,6 @@ func main() {
 	godotenv.Load(".env")
 	cfg := eventbus.Config{
 		Brokers:  os.Getenv("KAFKA_URI"),
-		Username: os.Getenv("KAFKA_USERNAME"),
-		Password: os.Getenv("KAFKA_PASSWORD"),
 	}
 
 	bus, err := eventbus.NewEventBus(cfg)

@@ -4,8 +4,6 @@ import "github.com/confluentinc/confluent-kafka-go/kafka"
 
 type Config struct {
 	Brokers  string
-	Username string
-	Password string
 }
 
 type EventBus struct {
@@ -15,10 +13,7 @@ type EventBus struct {
 func NewEventBus(cfg Config) (*EventBus, error) {
 	_, err := kafka.NewAdminClient(&kafka.ConfigMap{
 		"bootstrap.servers": cfg.Brokers,
-		"security.protocol": "SASL_PLAINTEXT",
-		"sasl.mechanisms":   "PLAIN",
-		"sasl.username":     cfg.Username,
-		"sasl.password":     cfg.Password,
+		"security.protocol": "PLAINTEXT",
 	})
 
 	if err != nil {
