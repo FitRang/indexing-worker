@@ -25,18 +25,28 @@ func NewElasticClient(url string) (*ElasticClient, error) {
 	return &ElasticClient{client: es}, nil
 }
 
-func (ec *ElasticClient) IndexProfile(profile *model.Profile) error {
-	data := map[string]any{
-		"username":    profile.Username,
-		"name":        profile.FullName,
-		"profile_url": profile.ProfileURL,
+func (ec *ElasticClient) IndexProfile(value []byte) error {
+	profile, err := bytesToProfile(value)
+	if err != nil {
+		return err
 	}
-	body, _ := json.Marshal(data)
+
+	doc := map[string]any{
+		"id":         profile.ID,
+		"username":   profile.Username,
+		"full_name":  profile.FullName,
+		"profileUrl": profile.ProfileURL,
+	}
+
+	body, err := json.Marshal(doc)
+	if err != nil {
+		return fmt.Errorf("failed to marshal profile: %w", err)
+	}
 
 	res, err := ec.client.Index(
-		"profile",
+		"profiles",
 		bytes.NewReader(body),
-		ec.client.Index.WithDocumentID(profile.Username),
+		ec.client.Index.WithDocumentID(profile.ID),
 		ec.client.Index.WithRefresh("true"),
 	)
 	if err != nil {
@@ -48,6 +58,16 @@ func (ec *ElasticClient) IndexProfile(profile *model.Profile) error {
 		return fmt.Errorf("elasticsearch indexing failed: %s", res.String())
 	}
 
-	log.Printf("Indexed profile %s into ElasticSearch", profile.Username)
+	log.Printf("Indexed profile %s (%s) into Elasticsearch", profile.ID, profile.Username)
 	return nil
+}
+
+func bytesToProfile(value []byte) (*model.Profile, error) {
+	var profile model.Profile
+
+	if err := json.Unmarshal(value, &profile); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal profile: %w", err)
+	}
+
+	return &profile, nil
 }
